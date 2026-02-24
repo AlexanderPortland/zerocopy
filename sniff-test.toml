@@ -1,0 +1,120 @@
+["core::ptr::read"]
+requirements = """
+# Safety
+- readability: src must be valid for reads
+- alignment: src must be properly aligned
+- initialized: src must point to a properly initialized value of type T
+"""
+
+["core::ptr::write"]
+requirements = """
+# Safety
+- writeability: dst must be valid for writes
+- alignment: dst must be properly aligned
+"""
+
+["core::slice::from_raw_parts"]
+requirements = """
+# Safety
+- non-null: data must be non-null
+- readability: data must be valid for reads for len * size_of::<T>() many bytes
+- single-allocation: the entire memory range of this slice must be contained within a single allocation
+- alignment: data must be properly aligned
+- length: data must point to len consecutive properly initialized values of type T
+- immutability: the memory referenced by the returned slice must not be mutated for the duration of lifetime 'a, except inside an UnsafeCell
+- size: the total size len * size_of::<T>() of the slice must be no larger than isize::MAX, and adding that size to data must not “wrap around” the address space
+"""
+
+["core::slice::from_raw_parts_mut"]
+requirements = """
+# Safety
+- non-null: data must be non-null
+- readability: data must be valid for reads for len * size_of::<T>() many bytes
+- writeability: data must be valid for writes for len * size_of::<T>() many bytes
+- single-allocation: the entire memory range of this slice must be contained within a single allocation
+- alignment: data must be properly aligned
+- length: data must point to len consecutive properly initialized values of type T
+- exclusivity: the memory referenced by the returned slice must not be accessed through any other pointer (not derived from the return value) for the duration of lifetime 'a; both reads and writes are forbidden
+- size: the total size len * size_of::<T>() of the slice must be no larger than isize::MAX, and adding that size to data must not “wrap around” the address space
+"""
+
+["core::ptr::non_null::as_ref"]
+requirements = """
+# Safety
+- convertible: pointer is convertible to reference
+"""
+
+["core::hint::unreachable_unchecked"]
+requirements = """
+# Safety
+- unreachable: control flow must never reach this call at runtime (it must be truly unreachable)
+"""
+
+["core::ptr::copy_nonoverlapping"]
+requirements = """
+# Safety
+- readability: src must be valid for reads of count * size_of::<T>() bytes
+- writeability: dst must be valid for writes of count * size_of::<T>() bytes
+- alignment: src and dst must be properly aligned (even if count * size_of::<T>() == 0)
+- non-overlap: the region of memory beginning at src with a size of count * size_of::<T>() bytes must not overlap with the region of memory beginning at dst with the same size
+- bitwise-copy: this performs a bitwise copy of T (even if T is not Copy); if T is not Copy, using both the src and dst values can violate memory safety
+"""
+
+["core::slice::get_unchecked"]
+requirements = """
+# Safety
+- in-bounds: the index must be within bounds of the slice
+- non-dangling: the slice pointer must not be dangling
+"""
+
+["core::ptr::non_null::as_mut"]
+requirements = """
+# Safety
+- valid-reference: the pointer must be convertible to a mutable reference to T
+"""
+
+["core::ptr::write_bytes"]
+requirements = """
+# Safety
+- writeability: dst must be valid for writes of count * size_of::<T>() bytes
+- alignment: dst must be properly aligned (even if count * size_of::<T>() == 0)
+"""
+
+["core::mem::manually_drop::take"]
+requirements = """
+# Safety
+- no-further-use: the ManuallyDrop<T> must not be used again after the value is taken
+"""
+
+["core::ptr::non_null::new_unchecked"]
+requirements = """
+# Safety
+- non-null: ptr must be non-null
+"""
+
+["core::mem::maybe_uninit::assume_init"]
+requirements = """
+# Safety
+- initialized: the MaybeUninit<T> must be fully initialized before calling assume_init
+"""
+
+["core::mem::zeroed"]
+requirements = """
+# Safety
+- valid-zero: the all-zero byte-pattern must represent a valid value of type T
+"""
+
+["core::num::nonzero::unchecked_add"]
+requirements = """
+# Safety
+- no-overflow: self + other must not overflow u32 (must be <= u32::MAX)
+"""
+
+["core::num::nonzero::unchecked_mul"]
+requirements = """
+# Safety
+- no-overflow: self * other must not overflow the underlying integer type
+"""
+
+# DefId(1:2891 ~ core[4f7d]::ptr::mut_ptr::{impl#0}::add), // ?
+# DefId(1:25630 ~ core[4f7d]::num::{impl#11}::unchecked_sub),
